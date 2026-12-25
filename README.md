@@ -10,7 +10,7 @@
 
 PROJECT STARK is a local desktop assistant for macOS. It combines Gemini Live native audio, camera and screen understanding, approval-gated computer control, an Engineering Lab, and a standalone Apple Silicon application.
 
-This repository is a modified and extended version of [A.D.A V2](https://github.com/nazirlouis/ada_v2) by Nazir Louis. The original MIT copyright notice is preserved in [LICENSE](LICENSE). See [CONTRIBUTIONS.md](CONTRIBUTIONS.md) for the inherited foundation and the later PROJECT STARK work. Bundled models and runtime dependencies are listed in [THIRD_PARTY.md](THIRD_PARTY.md).
+This repository is a modified and extended version of [A.D.A V2](https://github.com/nazirlouis/ada_v2) by Nazir Louis. The original MIT copyright notice is preserved in [LICENSE](LICENSE). See [CONTRIBUTIONS.md](CONTRIBUTIONS.md) for the inherited foundation and the later PROJECT STARK work. Bundled models, runtime dependencies, and remaining packaging-tool advisories are listed in [THIRD_PARTY.md](THIRD_PARTY.md).
 
 This tree is a clean publication snapshot. It does not include the private development Git history.
 

@@ -55,6 +55,37 @@ license:
 
 The MIT license on PROJECT STARK does not relicense the Hey Jarvis model.
 
+## Remaining packaging-tool security advisories
+
+These advisories apply to local Electron packaging tools installed by
+`npm install`. They are not runtime dependencies of the JARVIS application.
+`npm audit --omit=dev` reports no runtime npm vulnerabilities.
+
+Compatible updates already applied in this snapshot:
+
+- `electron-builder` `26.0.12` → `26.18.1`
+- `tar` `6.2.1` → `7.5.24`
+- `builder-util-runtime` `9.3.1` → `9.7.0`
+
+After those updates, `npm audit` still reports 8 packaging-tool advisories:
+7 moderate and 1 high. The earlier critical `tar` 6.2.1 finding is gone.
+
+| Package | Severity | Why it remains |
+|---------|----------|----------------|
+| `tar` `7.5.24` | high | Remaining node-tar advisories are fixed in `tar` 8. `electron-builder` 26 still depends on `tar` 7. |
+| `minimatch` | moderate | Transitive packaging dependency. A full clear currently requires a breaking packaging change or an override. |
+| `semver` | moderate | Nested under `app-builder-lib`. |
+| `@electron/universal`, `app-builder-lib`, `dmg-builder`, `electron-builder`, `electron-builder-squirrel-windows` | moderate | These packaging packages inherit the remaining `minimatch` / `semver` findings. |
+
+`npm audit fix --force` is not used. It would install a breaking
+`electron-builder` change. `electron-builder` 27 is still a pre-release.
+A `tar` 8 override is also deferred because `tar` 8 changes extraction APIs
+used by native rebuild tools.
+
+These remaining advisories affect archive extraction and packaging on the
+build machine. They do not change the MIT license, the runtime approval
+gates, or the decision to keep application builds and DMG files out of Git.
+
 ## Not included
 
 This snapshot does not contain `node_modules`, a bundled Python runtime,
