@@ -261,4 +261,4 @@ Original work: Copyright (c) 2025 Nazir Louis.
 - **[build123d](https://github.com/gumyr/build123d)** — Parametric CAD
 - **[MediaPipe](https://developers.google.com/mediapipe)** — Hand tracking
 - **[Playwright](https://playwright.dev/)** — Isolated browser sessions
-- **[openWakeWord](https://github.com/dscripka/openWakeWord)** — Local wake word. Code is Apache 2.0; pretrained models are CC BY-NC-SA 4.0 and are not stored in this repository.
+- **[openWakeWord](https://github.com/dscripka/openWakeWord)** — Local wake word. Code is Apache 2.0. The pretrained Hey Jarvis model is CC BY-NC-SA 4.0, is not stored in this repository, and has separate attribution, non-commercial, and share-alike requirements. See [THIRD_PARTY.md](THIRD_PARTY.md).

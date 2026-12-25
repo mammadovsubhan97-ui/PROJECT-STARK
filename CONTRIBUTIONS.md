@@ -68,7 +68,7 @@ These capabilities were added for PROJECT STARK and were not part of the origina
 
 Owner API keys, printer credentials, memory databases, conversation transcripts, browser profiles, face photographs, packaged builds, and `node_modules` stay off Git. See `.gitignore`.
 
-Public defaults replace personal owner names and machine-specific display aliases. Bundled MediaPipe models and runtime dependency licenses are listed in [THIRD_PARTY.md](THIRD_PARTY.md).
+Public defaults replace personal owner names and machine-specific display aliases. Bundled MediaPipe models and runtime dependency licenses are listed in [THIRD_PARTY.md](THIRD_PARTY.md). The pretrained Hey Jarvis model is not committed; its CC BY-NC-SA 4.0 terms are documented there.
 
 ## AI-assisted development
 

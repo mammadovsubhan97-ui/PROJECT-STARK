@@ -25,14 +25,35 @@ retaining attribution notices. Those files are included.
 | `@mediapipe/tasks-vision` and other npm packages | `npm install` | See each package. MediaPipe Tasks Vision is Apache 2.0. |
 | Python packages in `requirements.txt` | `pip install -r requirements.txt` | See each package. |
 | openWakeWord 0.6.0 code | `pip install openwakeword==0.6.0` | Apache License 2.0. License copy: `third_party/openwakeword/LICENSE`. |
-| openWakeWord pretrained models, including Hey Jarvis | Downloaded or installed with the openWakeWord package | Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International. These model files are not committed here. |
+| openWakeWord pretrained models, including Hey Jarvis | Downloaded or installed with the openWakeWord package | Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International. These model files are not committed here. See the Hey Jarvis section below. |
 | ONNX Runtime | Installed with the Python dependencies | MIT License |
 | Google Gemini API | User-supplied API key | Google API terms. No Gemini model weights are bundled. |
 
-The Hey Jarvis wake-word model is **not** Apache 2.0. openWakeWord documents
-that its included pretrained models are CC BY-NC-SA 4.0 because of training-data
-restrictions. A public source release may depend on that package, but this
-repository does not relicense or redistribute those model files.
+## Hey Jarvis wake-word model
+
+The Hey Jarvis model is a separate work from the openWakeWord source code.
+
+- openWakeWord **code** is Apache License 2.0.
+- The official pretrained **Hey Jarvis** model, including `hey_jarvis_v0.1.onnx`
+  and `hey_jarvis_v0.1.tflite`, is licensed under
+  [Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International](https://creativecommons.org/licenses/by-nc-sa/4.0/).
+- This repository does **not** bundle, vendor, or commit those model files.
+  `pip install openwakeword==0.6.0` installs them later on the user's machine.
+- The application loads the model by name at runtime from the installed
+  openWakeWord package. See `backend/wake_word.py`.
+
+Anyone who later redistributes a packaged application that includes the
+pretrained model must follow CC BY-NC-SA 4.0 separately from this project's MIT
+license:
+
+1. **Attribution.** Credit openWakeWord / David Scripka and identify the
+   CC BY-NC-SA 4.0 license.
+2. **NonCommercial.** Do not use or redistribute the pretrained model for
+   commercial purposes without a separate grant from the rights holder.
+3. **ShareAlike.** If the model is adapted and redistributed, the adapted model
+   must use the same CC BY-NC-SA 4.0 license.
+
+The MIT license on PROJECT STARK does not relicense the Hey Jarvis model.
 
 ## Not included
 
