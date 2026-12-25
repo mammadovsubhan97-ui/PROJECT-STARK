@@ -4,7 +4,7 @@ The first public beta of PROJECT STARK — J.A.R.V.I.S., a voice-driven desktop 
 
 Developed by **Subhan Mammadov** with AI-assisted development tools, building on [A.D.A V2](https://github.com/nazirlouis/ada_v2) by **Nazir Louis** (MIT License).
 
-**This is a pre-release.** It has been tested on one Mac. The first open of a downloaded copy, and use on a second Mac, have not been tested yet.
+**This is a pre-release.** It has been tested on one Mac, including downloading it from GitHub and opening it through macOS Privacy & Security. It has not been tested on a second Mac.
 
 ## Requirements
 
@@ -80,7 +80,7 @@ Checked December 25, 2026.
 | Installer checksum, disk image, and ad-hoc signature | Verified |
 | Initial manual test by the developer, macOS 15.5 | Passed |
 | Full [manual checklist](https://github.com/mammadovsubhan97-ui/PROJECT-STARK/blob/v1.0.0-beta.1/docs/MANUAL_TESTING-v1.0.0-beta.1.md) | Not recorded item by item |
-| Opening a copy downloaded from the internet | **Not tested** |
+| Downloaded from GitHub on the developer's Mac: SHA-256 check, approval in Privacy & Security, and main dashboard launch | Passed |
 | Installing on a second Mac | **Not tested** |
 | macOS versions other than 15.5 | **Not tested** |
 
