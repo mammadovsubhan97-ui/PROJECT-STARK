@@ -117,6 +117,11 @@ function normalizeWorkstationSettings(raw) {
     };
 }
 
+// Workstation mode is remembered between launches, but only an owner action opens the lab.
+function mayOpenLab(state, request) {
+    return Boolean(state && state.enabled && request && request.openLab === true);
+}
+
 function hardwareMayActivate(action) {
     const name = String(action || '').trim().toLowerCase();
     if (!name || BLOCKED_HARDWARE_ACTIONS.has(name)) {
@@ -145,6 +150,7 @@ module.exports = {
     windowBoundsForDisplay,
     recoverWindowPlacement,
     normalizeWorkstationSettings,
+    mayOpenLab,
     hardwareMayActivate,
     hardwareControlEvent,
 };

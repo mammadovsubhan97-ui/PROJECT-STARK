@@ -14,7 +14,7 @@ from code_policy import MAX_FILE_BYTES, blocked_file, readable_source, skipped_d
 from memory_db import contains_secret
 from path_guard import PathAccessError, confine, open_nofollow
 
-from app_paths import resource_dir
+from app_paths import cache_root, resource_dir
 
 APP_ROOT = resource_dir()
 PROTECTED_PREFIXES = ("backend/", "electron/", "native/", "blender/")
@@ -25,7 +25,7 @@ PROTECTED_FILES = frozenset({
     "package-lock.json",
 })
 MAX_CHANGES = 8
-BACKUP_ROOT = Path.home() / "Library" / "Caches" / "PROJECT-STARK" / "code-backups"
+BACKUP_ROOT = cache_root() / "code-backups"
 
 
 def protected_target(path: Path, root: Path | None = None) -> bool:
@@ -37,9 +37,11 @@ def protected_target(path: Path, root: Path | None = None) -> bool:
         return True
     if resolved == app or app in resolved.parents:
         return True
-    for installed in (Path("/Applications/J.A.R.V.I.S.app"), Path("/Applications/JARVIS.app")):
-        if resolved == installed or installed in resolved.parents:
-            return True
+    for folder in (Path("/Applications"), Path.home() / "Applications"):
+        for name in ("J.A.R.V.I.S.app", "JARVIS.app", "JARVIS Beta.app"):
+            installed = folder / name
+            if resolved == installed or installed in resolved.parents:
+                return True
     resources = Path(os.environ.get("JARVIS_RESOURCE_DIR") or "")
     if resources.parts and (resolved == resources or resources in resolved.parents):
         return True

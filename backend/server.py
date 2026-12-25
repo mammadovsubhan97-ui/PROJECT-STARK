@@ -63,7 +63,7 @@ from memory_db import contains_secret, get_store, is_memory_question, redact_sec
 from vision_session import STOPPED, decode_camera_jpeg
 from path_guard import PathAccessError, confine, open_nofollow
 from audio_turn import launch_audio_route, normalize_audio_route, pcm_levels, public_error, uses_python_audio
-from wake_word import StandbyMicrophone
+from wake_word import WAKE_MODELS_MISSING, StandbyMicrophone, wake_models_available
 from tool_policy import SENSITIVE_TOOLS, is_private_file, is_voice_confirmation, should_send_microphone_audio
 
 # Create a Socket.IO server. Browser origins are limited to the Vite dev server.
@@ -521,7 +521,14 @@ async def activate_from_wake():
 @sio.event
 async def set_standby(sid, data=None):
     global standby_armed
-    standby_armed = bool(data and data.get("enabled"))
+    requested = bool(data and data.get("enabled"))
+    if requested and not wake_models_available():
+        standby_armed = False
+        await sio.emit("error", {"msg": WAKE_MODELS_MISSING})
+        await sio.emit("standby_state", {"enabled": False})
+        print(f"[WAKE] {WAKE_MODELS_MISSING}", flush=True)
+        return
+    standby_armed = requested
     if audio_loop is not None:
         audio_loop.standby_enabled = standby_armed
         if not standby_armed and not audio_loop.capture_enabled:
@@ -2274,7 +2281,7 @@ if __name__ == "__main__":
     uvicorn.run(
         "server:app_socketio", 
         host="127.0.0.1", 
-        port=8000, 
+        port=8642,  # Must match BACKEND_PORT in electron/main.js.
         reload=False, # Reload enabled causes spawn of worker which might miss the event loop policy patch
         loop="asyncio",
         reload_excludes=["temp_cad_gen.py", "output.stl", "*.stl"]

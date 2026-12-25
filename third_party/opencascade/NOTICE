@@ -1,0 +1,16 @@
+Open CASCADE Technology
+=======================
+
+The packaged PROJECT STARK application makes use of, and is based in part on,
+facilities provided by the Open CASCADE Technology software.
+
+Open CASCADE Technology 8.0.1 is redistributed unmodified as dynamic libraries
+inside the cadquery-ocp-novtk 8.0.1.1.0 Python wheel, in the bundled runtime at
+lib/python3.11/site-packages/OCP/.dylibs/. build123d uses it for CAD modeling.
+
+License: GNU Lesser General Public License, version 2.1, with the Open CASCADE
+exception, version 1.0. See LICENSE_LGPL_21.txt and OCCT_LGPL_EXCEPTION.txt in
+this directory. The Python bindings themselves are Apache License 2.0.
+
+Source: https://github.com/Open-Cascade-SAS/OCCT/tree/V8_0_1
+Recipients may replace these dynamic libraries in the bundled runtime.

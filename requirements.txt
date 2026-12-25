@@ -11,7 +11,7 @@ pillow
 mss
 # Browser Automation
 playwright
-# Smart Home
+# Smart Home. Optional for source installs. The public packaged runtime excludes python-kasa.
 python-kasa
 # 3D Printing
 zeroconf>=0.131.0
@@ -19,7 +19,7 @@ aiohttp>=3.9.0
 # Utilities
 python-dotenv
 # Local wake word. Apache-2.0 openWakeWord, ONNX Runtime on Apple Silicon.
-# The Hey Jarvis model stays on this Mac. There is no wake-word API key.
+# Restricted pretrained models are optional and are not redistributed in the public installer.
 openwakeword==0.6.0
 onnxruntime>=1.10,<2
 # Face & Hand tracking

@@ -3,28 +3,19 @@ const assert = require('node:assert/strict');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
-const { migrateOwnerData, readEnvKey } = require('./app_data');
+const { writeSecretFile } = require('./app_data');
 
-test('migration copies owner data once and leaves the source files in place', () => {
-    const root = fs.mkdtempSync(path.join(os.tmpdir(), 'stark-migrate-'));
-    const sourceBackend = path.join(root, 'backend');
-    const dataDir = path.join(root, 'data');
-    fs.mkdirSync(path.join(sourceBackend, 'memory'), { recursive: true });
-    fs.writeFileSync(path.join(sourceBackend, 'settings.json'), '{"audio_route":"standard"}');
-    fs.writeFileSync(path.join(sourceBackend, 'memory', 'jarvis.sqlite'), 'db');
-    const copied = migrateOwnerData({ sourceBackend, sourceRoot: root, dataDir });
-    assert.ok(copied.includes('settings.json'));
-    assert.ok(copied.includes('memory'));
-    assert.equal(fs.readFileSync(path.join(sourceBackend, 'settings.json'), 'utf8'), '{"audio_route":"standard"}');
-    assert.equal(fs.readFileSync(path.join(dataDir, 'settings.json'), 'utf8'), '{"audio_route":"standard"}');
-    fs.writeFileSync(path.join(sourceBackend, 'settings.json'), '{"changed":true}');
-    migrateOwnerData({ sourceBackend, sourceRoot: root, dataDir });
-    assert.equal(fs.readFileSync(path.join(dataDir, 'settings.json'), 'utf8'), '{"audio_route":"standard"}');
+test('secret files are readable only by the owner', () => {
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), 'stark-secret-'));
+    const target = path.join(root, 'nested', 'key');
+    writeSecretFile(target, 'value');
+    assert.equal(fs.readFileSync(target, 'utf8'), 'value');
+    assert.equal(fs.statSync(target).mode & 0o777, 0o600);
+    fs.rmSync(root, { recursive: true, force: true });
 });
 
-test('the env reader returns the key without logging it', () => {
-    const root = fs.mkdtempSync(path.join(os.tmpdir(), 'stark-env-'));
-    const envPath = path.join(root, '.env');
-    fs.writeFileSync(envPath, 'GEMINI_API_KEY=secret-value\n');
-    assert.equal(readEnvKey(envPath), 'secret-value');
+test('the beta has no code path that imports data from another copy', () => {
+    const source = ['main.js', 'app_data.js', 'runtime_paths.js', 'keychain_store.js']
+        .map((name) => fs.readFileSync(path.join(__dirname, name), 'utf8')).join('\n');
+    assert.doesNotMatch(source, /migrateOwnerData|readEnvKey|PROJECT-STARK/);
 });

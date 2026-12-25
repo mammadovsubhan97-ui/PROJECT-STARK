@@ -1,6 +1,7 @@
 {
   "name": "ada-v2",
-  "version": "1.0.0",
+  "productName": "JARVIS Beta",
+  "version": "1.0.0-beta.1",
   "description": "PROJECT STARK — J.A.R.V.I.S., based on A.D.A V2 by Nazir Louis",
   "main": "electron/main.js",
   "scripts": {
@@ -27,9 +28,10 @@
     "three": "^0.160.0"
   },
   "build": {
-    "appId": "com.projectstark.jarvis",
-    "productName": "JARVIS",
+    "appId": "com.projectstark.jarvis.beta",
+    "productName": "JARVIS Beta",
     "copyright": "PROJECT STARK",
+    "afterPack": "scripts/adhoc-seal.js",
     "directories": {
       "output": "release/dist",
       "buildResources": "build"
@@ -43,12 +45,16 @@
       { "from": "dist", "to": "dist" },
       { "from": "release/backend", "to": "backend" },
       { "from": "release/runtime/python", "to": "runtime/python" },
-      { "from": "native", "to": "native", "filter": ["JarvisInput.app/**/*", "jarvis-voice-processing"] },
-      { "from": "build/icon.png", "to": "icon.png" }
+      { "from": "native", "to": "native", "filter": ["JARVIS Beta Input.app/**/*", "jarvis-voice-processing"] },
+      { "from": "build/icon-beta.png", "to": "icon.png" },
+      { "from": "LICENSE", "to": "LICENSE" },
+      { "from": "THIRD_PARTY.md", "to": "THIRD_PARTY.md" },
+      { "from": "CONTRIBUTIONS.md", "to": "CONTRIBUTIONS.md" },
+      { "from": "third_party", "to": "third_party" }
     ],
     "mac": {
       "category": "public.app-category.productivity",
-      "icon": "build/icon.icns",
+      "icon": "build/icon-beta.icns",
       "target": ["dmg", "dir"],
       "hardenedRuntime": false,
       "gatekeeperAssess": false,
@@ -56,16 +62,17 @@
       "entitlements": "build/entitlements.mac.plist",
       "entitlementsInherit": "build/entitlements.mac.plist",
       "extendInfo": {
-        "CFBundleDisplayName": "J.A.R.V.I.S.",
-        "CFBundleName": "JARVIS",
-        "NSCameraUsageDescription": "J.A.R.V.I.S. uses the camera only after you allow camera vision or internal gesture control.",
-        "NSMicrophoneUsageDescription": "J.A.R.V.I.S. uses the microphone only after you start a conversation or standby.",
-        "NSAppleEventsUsageDescription": "J.A.R.V.I.S. uses Apple Events only for approved application and system actions.",
-        "NSScreenCaptureUsageDescription": "J.A.R.V.I.S. captures the screen only after you allow screen understanding."
+        "CFBundleDisplayName": "JARVIS Beta",
+        "CFBundleName": "JARVIS Beta",
+        "NSCameraUsageDescription": "JARVIS Beta uses the camera only after you allow camera vision or internal gesture control.",
+        "NSMicrophoneUsageDescription": "JARVIS Beta uses the microphone only after you start a conversation or standby.",
+        "NSAppleEventsUsageDescription": "JARVIS Beta uses Apple Events only for approved application and system actions.",
+        "NSScreenCaptureUsageDescription": "JARVIS Beta captures the screen only after you allow screen understanding."
       }
     },
     "dmg": {
-      "title": "J.A.R.V.I.S."
+      "title": "JARVIS Beta",
+      "artifactName": "JARVIS-v1.0.0-beta.1-macOS-arm64.${ext}"
     }
   },
   "devDependencies": {

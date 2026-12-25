@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:;">
+    <title>J.A.R.V.I.S. setup</title>
+    <style>
+        :root { color-scheme: dark; }
+        body {
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #05080d;
+            color: #d7f7ff;
+            font-family: "Avenir Next", "Segoe UI", sans-serif;
+        }
+        main {
+            width: min(460px, calc(100vw - 48px));
+            padding: 28px;
+            border: 1px solid rgba(34, 211, 238, 0.35);
+            background: rgba(8, 18, 28, 0.96);
+            box-shadow: 0 0 40px rgba(8, 145, 178, 0.18);
+        }
+        h1 { margin: 0 0 8px; font-size: 22px; letter-spacing: 0.08em; }
+        p { margin: 0 0 16px; line-height: 1.45; color: #9ad7e6; font-size: 14px; }
+        label { display: block; margin-bottom: 8px; font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase; color: #67e8f9; }
+        input {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 10px 12px;
+            border: 1px solid rgba(34, 211, 238, 0.4);
+            background: #02060a;
+            color: #ecfeff;
+            font-size: 14px;
+        }
+        .actions { display: flex; gap: 10px; margin-top: 18px; }
+        button {
+            flex: 1;
+            padding: 10px 12px;
+            border: 1px solid rgba(34, 211, 238, 0.45);
+            background: transparent;
+            color: #cffafe;
+            cursor: pointer;
+        }
+        button.primary { background: rgba(8, 145, 178, 0.28); }
+        .error { min-height: 18px; margin-top: 10px; color: #fda4af; font-size: 13px; }
+    </style>
+</head>
+<body>
+    <main>
+        <h1>J.A.R.V.I.S.</h1>
+        <p>Enter your own Gemini API key. The key stays on this Mac in the application’s private data folder. It is not sent anywhere except Google’s Gemini API.</p>
+        <form id="setup-form">
+            <label for="gemini-key">Gemini API key</label>
+            <input id="gemini-key" name="gemini-key" type="password" autocomplete="off" spellcheck="false" autofocus>
+            <div class="actions">
+                <button type="button" id="cancel">Quit</button>
+                <button type="submit" class="primary">Save and continue</button>
+            </div>
+            <div class="error" id="error" role="alert"></div>
+        </form>
+    </main>
+    <script src="first_run_key.js"></script>
+</body>
+</html>

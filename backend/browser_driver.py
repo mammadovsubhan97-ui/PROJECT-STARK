@@ -8,6 +8,7 @@ import os
 import subprocess
 from pathlib import Path
 
+from app_paths import cache_root
 from browser_policy import allowed_url, classify_target
 
 CHROME_PATH = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
@@ -83,11 +84,11 @@ _READ_SCRIPT = """
 
 
 def isolated_profile_dir() -> Path:
-    return Path.home() / "Library" / "Caches" / "PROJECT-STARK" / "chrome-isolated"
+    return cache_root() / "chrome-isolated"
 
 
 def authorized_profile_dir() -> Path:
-    return Path.home() / "Library" / "Caches" / "PROJECT-STARK" / "chrome-authorized"
+    return cache_root() / "chrome-authorized"
 
 
 def chrome_available() -> bool:

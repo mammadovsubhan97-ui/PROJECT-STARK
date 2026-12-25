@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import io from 'socket.io-client';
 import CadWindow from '../components/CadWindow';
 
-const socket = io('http://localhost:8000', { withCredentials: true });
+const socket = io('http://localhost:8642', { withCredentials: true });
 
 const LabDisplay = () => {
     const [cadData, setCadData] = useState(null);

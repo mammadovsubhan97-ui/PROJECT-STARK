@@ -125,18 +125,18 @@ class AuthFileTests(unittest.TestCase):
                     "HTTP_AUTHORIZATION": "Bearer " + ("c" * 64),
                 }))
                 self.assertTrue(auth_gate.socket_authorized({
-                    "HTTP_HOST": "localhost:8000",
+                    "HTTP_HOST": "localhost:8642",
                     "HTTP_AUTHORIZATION": "Bearer " + ("c" * 64),
                 }))
                 self.assertTrue(auth_gate.socket_authorized({
-                    "HTTP_HOST": "127.0.0.1:8000",
+                    "HTTP_HOST": "127.0.0.1:8642",
                     "HTTP_AUTHORIZATION": "Bearer " + ("c" * 64),
                 }))
                 self.assertFalse(auth_gate.socket_authorized({
-                    "HTTP_HOST": "localhost:8000",
+                    "HTTP_HOST": "localhost:8642",
                 }))
                 self.assertFalse(auth_gate.socket_authorized({
-                    "HTTP_HOST": "example.com:8000",
+                    "HTTP_HOST": "example.com:8642",
                     "HTTP_AUTHORIZATION": "Bearer " + ("c" * 64),
                 }))
                 self.assertFalse(auth_gate.socket_authorized({

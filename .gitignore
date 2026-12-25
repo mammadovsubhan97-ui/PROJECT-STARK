@@ -45,6 +45,7 @@ native/jarvis-voice-processing
 # Compiled local pointer helper. macOS Accessibility applies to this signed app.
 native/jarvis-input
 native/JarvisInput.app/
+native/JARVIS Beta Input.app/
 
 # Local screenshots and diagnostic captures
 diagnostics/

@@ -57,7 +57,7 @@ class InputPolicyTests(unittest.TestCase):
         self.assertFalse(is_input_stop("stop controlling my computer"))
 
     def test_failures_name_the_cause(self):
-        self.assertIn("enable JARVIS Input", input_result("accessibility"))
+        self.assertIn("enable JARVIS Beta Input", input_result("accessibility"))
         self.assertIn("not the front window", input_result("not-front", "Google Chrome"))
         self.assertIn("id=1", input_result("rejected", "Google Chrome", [{"id": "1", "role": "AXTextField", "kind": "search", "title": "Search"}]))
         self.assertNotIn("unavailable", input_result("waiting").lower())

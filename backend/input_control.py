@@ -574,8 +574,8 @@ def input_result(code: str, subject: str = "", elements=None, detail: str = "") 
         return "Browser actions use Google Chrome. Do not use Safari. Do not click or type."
     if code == "accessibility":
         return (
-            "macOS Accessibility is not granted for JARVIS Input.app. "
-            "Tell him to enable JARVIS Input in System Settings, Privacy and Security, Accessibility, then try again."
+            "macOS Accessibility is not granted for JARVIS Beta Input.app. "
+            "Tell him to enable JARVIS Beta Input in System Settings, Privacy and Security, Accessibility, then try again."
         )
     if code == "upload-denied":
         return "He did not allow a window screenshot to be sent. Do not click or type."

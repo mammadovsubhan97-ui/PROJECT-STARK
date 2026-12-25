@@ -1,14 +1,15 @@
 const { app, BrowserWindow, desktopCapturer, ipcMain, screen, session, dialog, systemPreferences, shell, safeStorage } = require('electron');
-const { isPackaged, backendRoot, frontendIndex, frontendPage, bundledPython, nativeRoot, dataRoot } = require('./runtime_paths');
+const { isPackaged, backendRoot, frontendIndex, frontendPage, bundledPython, nativeRoot, dataRoot, APP_NAME, electronProfileDir, cacheRoot } = require('./runtime_paths');
 const {
     listDisplays,
     findDisplay,
     windowBoundsForDisplay,
     recoverWindowPlacement,
     normalizeWorkstationSettings,
+    mayOpenLab,
     hardwareControlEvent,
 } = require('./workstation');
-const { migrateOwnerData, writeSecretFile, readEnvKey } = require('./app_data');
+const { writeSecretFile } = require('./app_data');
 const { saveGeminiKey, loadGeminiKey } = require('./keychain_store');
 const { checkPort, waitForBackend, startBackend, stopBackend } = require('./backend_lifecycle');
 const { openTargetPreview } = require('./target_preview_host');
@@ -92,6 +93,8 @@ if (process.platform === 'win32') {
 
 const DEV_ORIGINS = ['http://localhost:5173', 'http://127.0.0.1:5173'];
 const MEDIA_PERMISSIONS = new Set(['media', 'microphone', 'camera', 'audioCapture', 'videoCapture']);
+// Not 8000, so the beta and another J.A.R.V.I.S. build never compete for a port.
+const BACKEND_PORT = 8642;
 const AUTH_COOKIE = 'jarvis_auth';
 const AUTH_TOKEN = crypto.randomBytes(32).toString('hex');
 let authFilePath = null;
@@ -193,8 +196,12 @@ function isTrustedLabSender(event) {
     return isTrustedNavigation(frameUrl);
 }
 
+function labIsOpen() {
+    return Boolean(labWindow && !labWindow.isDestroyed());
+}
+
 function publishWorkstationState(extra = {}) {
-    const payload = { ...workstationState, ...extra };
+    const payload = { ...workstationState, labOpen: labIsOpen(), ...extra };
     if (mainWindow && !mainWindow.isDestroyed()) {
         mainWindow.webContents.send('workstation-state', payload);
     }
@@ -330,8 +337,11 @@ function applyWorkstationSettings(next) {
     if (dedicated) {
         workstationState.labFullscreen = true;
     }
-    createLabWindow();
-    publishWorkstationState({ labOpen: true });
+    // Saved settings are replayed at every launch. They must not open the lab by themselves.
+    if (labIsOpen() || mayOpenLab(workstationState, next)) {
+        createLabWindow();
+    }
+    publishWorkstationState();
     return workstationState;
 }
 
@@ -509,7 +519,7 @@ function reportControlResult(result) {
     return new Promise((resolve) => {
         const req = http.request({
             hostname: '127.0.0.1',
-            port: 8000,
+            port: BACKEND_PORT,
             path: '/control-result',
             method: 'POST',
             headers: {
@@ -582,7 +592,7 @@ function reportInputResult(result) {
     return new Promise((resolve) => {
         const req = http.request({
             hostname: '127.0.0.1',
-            port: 8000,
+            port: BACKEND_PORT,
             path: '/input-result',
             method: 'POST',
             headers: {
@@ -609,7 +619,7 @@ function bundleIdentifier(appPath) {
 }
 
 function inputHelperApp() {
-    return path.join(nativeRoot(app, __dirname), 'JarvisInput.app');
+    return path.join(nativeRoot(app, __dirname), 'JARVIS Beta Input.app');
 }
 
 function stopJarvisInputProcesses() {
@@ -622,7 +632,7 @@ function runInputHelper(body) {
     const helper = path.join(appPath, 'Contents', 'MacOS', 'jarvis-input');
     return new Promise((resolve) => {
         if (!fs.existsSync(helper)) {
-            console.error('[POINTER] JARVIS Input helper is missing.');
+            console.error('[POINTER] JARVIS Beta Input helper is missing.');
             resolve({ ok: false, code: 'failed', detail: 'helper-missing' });
             return;
         }
@@ -975,7 +985,7 @@ function isCalculator(name) {
 
 function readTextObservations(jpegBase64) {
     const source = path.join(__dirname, 'read_text.swift');
-    const bin = path.join(os.tmpdir(), 'jarvis-read-text');
+    const bin = path.join(os.tmpdir(), 'jarvis-beta-read-text');
     const stale = !fs.existsSync(bin) || fs.statSync(source).mtimeMs > fs.statSync(bin).mtimeMs;
     if (stale) {
         execFileSync('swiftc', ['-O', '-o', bin, source], { timeout: 60000 });
@@ -1093,7 +1103,7 @@ let windowListBin = '';
 
 function ownedWindows() {
     const source = path.join(__dirname, 'list_windows.swift');
-    const bin = path.join(os.tmpdir(), 'jarvis-window-list');
+    const bin = path.join(os.tmpdir(), 'jarvis-beta-window-list');
     const stale = !fs.existsSync(bin)
         || fs.statSync(source).mtimeMs > fs.statSync(bin).mtimeMs;
     if (stale) {
@@ -1821,11 +1831,11 @@ function resolveJarvisPython() {
 
 function installSessionGuards() {
     const ses = session.defaultSession;
-    const backendFilter = { urls: ['http://127.0.0.1:8000/*', 'http://localhost:8000/*'] };
+    const backendFilter = { urls: [`http://127.0.0.1:${BACKEND_PORT}/*`, `http://localhost:${BACKEND_PORT}/*`] };
     const contentSecurityPolicy = buildContentSecurityPolicy({ frameAncestors: true, packaged: isPackaged(app) });
 
     ses.webRequest.onHeadersReceived((details, callback) => {
-        const previewDocument = /^http:\/\/(localhost|127\.0\.0\.1):8000\/code-preview\//.test(details.url || '');
+        const previewDocument = /^http:\/\/(localhost|127\.0\.0\.1):8642\/code-preview\//.test(details.url || '');
         const responseHeaders = {
             ...details.responseHeaders,
             'Content-Security-Policy': [previewDocument
@@ -1891,8 +1901,8 @@ async function installAuthCookie() {
         sameSite: 'lax',
         path: '/',
     };
-    await session.defaultSession.cookies.set({ ...base, url: 'http://localhost:8000/' });
-    await session.defaultSession.cookies.set({ ...base, url: 'http://127.0.0.1:8000/' });
+    await session.defaultSession.cookies.set({ ...base, url: `http://localhost:${BACKEND_PORT}/` });
+    await session.defaultSession.cookies.set({ ...base, url: `http://127.0.0.1:${BACKEND_PORT}/` });
 }
 
 function registerIpc() {
@@ -2589,7 +2599,7 @@ function registerIpc() {
                 noLink: true,
                 title: 'Advanced computer control',
                 message: 'J.A.R.V.I.S. is asking to move the pointer, click, scroll, and type.',
-                detail: 'Allow only for this session. Each application is confirmed separately. She cannot enter passwords, use a terminal, buy anything, or run code. Say “stop using the pointer” to turn this off. macOS must allow Accessibility for JARVIS Input.app.',
+                detail: 'Allow only for this session. Each application is confirmed separately. She cannot enter passwords, use a terminal, buy anything, or run code. Say “stop using the pointer” to turn this off. macOS must allow Accessibility for JARVIS Beta Input.app.',
             });
             inputGranted = choice.response === 1;
             if (inputGranted) {
@@ -2835,6 +2845,7 @@ function removeAuthFile() {
 let backendRestarts = 0;
 let appQuitting = false;
 let geminiKeyFile = null;
+let firstRunWindow = null;
 
 function reportExternalIntegrations() {
     const checks = [
@@ -2843,7 +2854,7 @@ function reportExternalIntegrations() {
         ['Bambu Studio', '/Applications/BambuStudio.app'],
         ['Bambu Connect', '/Applications/Bambu Connect.app'],
         ['sandbox-exec', '/usr/bin/sandbox-exec'],
-        ['JarvisInput helper', inputHelperApp()],
+        ['JARVIS Beta Input helper', inputHelperApp()],
         ['voice processing helper', path.join(nativeRoot(app, __dirname), 'jarvis-voice-processing')],
     ];
     for (const [name, target] of checks) {
@@ -2853,20 +2864,109 @@ function reportExternalIntegrations() {
     }
 }
 
+function isolatedPackagedData() {
+    return Boolean(String(process.env.JARVIS_DATA_DIR || '').trim());
+}
+
+function persistGeminiKey(dataDir, key) {
+    const trimmed = String(key || '').trim();
+    if (!trimmed) {
+        return false;
+    }
+    saveGeminiKey(safeStorage, dataDir, trimmed);
+    geminiKeyFile = path.join(dataDir, 'jarvis-gemini-key');
+    writeSecretFile(geminiKeyFile, trimmed);
+    return true;
+}
+
+function isFirstRunSender(event) {
+    if (!firstRunWindow || firstRunWindow.isDestroyed() || event.sender !== firstRunWindow.webContents) {
+        return false;
+    }
+    const frameUrl = event.senderFrame && event.senderFrame.url;
+    if (!frameUrl) {
+        return false;
+    }
+    try {
+        const parsed = new URL(frameUrl);
+        if (parsed.protocol !== 'file:') {
+            return false;
+        }
+        return path.resolve(decodeURIComponent(parsed.pathname)) === path.join(__dirname, 'first_run_key.html');
+    } catch (err) {
+        return false;
+    }
+}
+
+function promptForGeminiKey() {
+    return new Promise((resolve) => {
+        firstRunWindow = new BrowserWindow({
+            width: 520,
+            height: 340,
+            resizable: false,
+            minimizable: false,
+            maximizable: false,
+            fullscreenable: false,
+            title: `${APP_NAME} setup`,
+            backgroundColor: '#05080d',
+            webPreferences: {
+                preload: path.join(__dirname, 'first_run_preload.js'),
+                contextIsolation: true,
+                nodeIntegration: false,
+                sandbox: true,
+            },
+        });
+        attachNavigationGuards(firstRunWindow);
+        let settled = false;
+        const finish = (value) => {
+            if (settled) {
+                return;
+            }
+            settled = true;
+            ipcMain.removeHandler('first-run-gemini-key');
+            ipcMain.removeHandler('first-run-gemini-cancel');
+            if (firstRunWindow && !firstRunWindow.isDestroyed()) {
+                firstRunWindow.close();
+            }
+            firstRunWindow = null;
+            resolve(value);
+        };
+        ipcMain.handle('first-run-gemini-key', (event, rawKey) => {
+            if (!isFirstRunSender(event)) {
+                return { ok: false, error: 'untrusted-sender' };
+            }
+            const key = String(rawKey || '').trim();
+            if (!key) {
+                return { ok: false, error: 'Enter a Gemini API key to continue.' };
+            }
+            finish(key);
+            return { ok: true };
+        });
+        ipcMain.handle('first-run-gemini-cancel', (event) => {
+            if (!isFirstRunSender(event)) {
+                return { ok: false, error: 'untrusted-sender' };
+            }
+            finish('');
+            return { ok: true };
+        });
+        firstRunWindow.on('closed', () => {
+            if (firstRunWindow) {
+                finish('');
+            }
+        });
+        firstRunWindow.loadFile(path.join(__dirname, 'first_run_key.html'));
+    });
+}
+
 function preparePackagedData() {
     if (!isPackaged(app)) {
         return;
     }
     const dataDir = packagedDataDir();
     fs.mkdirSync(dataDir, { recursive: true, mode: 0o700 });
-    migrateOwnerData({
-        sourceBackend: path.join(app.getPath('home'), 'Desktop', 'PROJECT-STARK', 'backend'),
-        sourceRoot: path.join(app.getPath('home'), 'Desktop', 'PROJECT-STARK'),
-        dataDir,
-    });
     let key = loadGeminiKey(safeStorage, dataDir);
-    if (!key) {
-        key = readEnvKey(path.join(app.getPath('home'), 'Desktop', 'PROJECT-STARK', 'backend', '.env'));
+    if (!key && isolatedPackagedData()) {
+        key = String(process.env.JARVIS_ISOLATED_GEMINI_KEY || '').trim();
         if (key) {
             saveGeminiKey(safeStorage, dataDir, key);
         }
@@ -2875,6 +2975,24 @@ function preparePackagedData() {
     if (key) {
         writeSecretFile(geminiKeyFile, key);
     }
+}
+
+async function ensurePackagedGeminiKey() {
+    if (!isPackaged(app)) {
+        return true;
+    }
+    const dataDir = packagedDataDir();
+    if (geminiKeyFile && fs.existsSync(geminiKeyFile)) {
+        const existing = fs.readFileSync(geminiKeyFile, 'utf8').trim();
+        if (existing) {
+            return true;
+        }
+    }
+    const key = await promptForGeminiKey();
+    if (!key) {
+        return false;
+    }
+    return persistGeminiKey(dataDir, key);
 }
 
 function startPythonBackend() {
@@ -2898,6 +3016,9 @@ function startPythonBackend() {
     };
     if (isPackaged(app)) {
         childEnv.JARVIS_DATA_DIR = dataDir;
+        // Bytecode written into the bundle would invalidate its signature.
+        childEnv.PYTHONDONTWRITEBYTECODE = '1';
+        childEnv.JARVIS_CACHE_DIR = cacheRoot(app);
         if (geminiKeyFile && fs.existsSync(geminiKeyFile)) {
             childEnv.JARVIS_GEMINI_KEY_FILE = geminiKeyFile;
         }
@@ -2905,6 +3026,7 @@ function startPythonBackend() {
     }
     delete childEnv.JARVIS_AUTH_TOKEN;
     delete childEnv.GEMINI_API_KEY;
+    delete childEnv.JARVIS_ISOLATED_GEMINI_KEY;
     diagnosticLog('info', `Starting Python backend with ${pythonPath}`);
     try {
         pythonProcess = startBackend({
@@ -2925,7 +3047,7 @@ function startPythonBackend() {
             backendRestarts += 1;
             diagnosticLog('error', 'Backend stopped unexpectedly. Attempting a controlled restart.');
             if (startPythonBackend()) {
-                waitForBackend({ port: 8000, token: AUTH_TOKEN, timeoutMs: 20000 }).catch((err) => {
+                waitForBackend({ port: BACKEND_PORT, token: AUTH_TOKEN, timeoutMs: 20000 }).catch((err) => {
                     diagnosticLog('error', `Backend recovery failed: ${err.message}`);
                 });
             }
@@ -2948,8 +3070,17 @@ function checkBackendPort(port) {
 }
 
 function waitForBackendReady() {
-    return waitForBackend({ port: 8000, token: AUTH_TOKEN, timeoutMs: 30000 });
+    // The first launch after install loads the whole runtime uncached and can pass 30 seconds.
+    return waitForBackend({ port: BACKEND_PORT, token: AUTH_TOKEN, timeoutMs: 120000 });
 }
+
+// This must run before the lock and before any session is created.
+// Electron names its keychain item after the app: "JARVIS Beta Safe Storage".
+app.setName(isolatedPackagedData() ? `${APP_NAME} Isolated Test` : APP_NAME);
+const electronProfile = electronProfileDir(app);
+fs.mkdirSync(electronProfile, { recursive: true, mode: 0o700 });
+app.setPath('userData', electronProfile);
+app.setPath('sessionData', electronProfile);
 
 const singleInstance = app.requestSingleInstanceLock();
 if (!singleInstance) {
@@ -2975,19 +3106,24 @@ app.whenReady().then(async () => {
     screen.on('display-removed', () => recoverWorkstationWindows('display-removed'));
     screen.on('display-metrics-changed', () => recoverWorkstationWindows('display-metrics-changed'));
     preparePackagedData();
+    if (!(await ensurePackagedGeminiKey())) {
+        dialog.showErrorBox(APP_NAME, 'A Gemini API key is required before J.A.R.V.I.S. can start.');
+        app.quit();
+        return;
+    }
     reportExternalIntegrations();
     writeAuthFile();
     await installAuthCookie();
 
-    const portTaken = await checkBackendPort(8000);
+    const portTaken = await checkBackendPort(BACKEND_PORT);
     if (portTaken) {
-        diagnosticLog('error', 'Port 8000 is already in use. Refusing to attach to another process.');
-        dialog.showErrorBox('J.A.R.V.I.S.', 'Port 8000 is already in use. Quit the other J.A.R.V.I.S. or process using that port, then open the app again.');
+        diagnosticLog('error', `Port ${BACKEND_PORT} is already in use. Refusing to attach to another process.`);
+        dialog.showErrorBox(APP_NAME, `Port ${BACKEND_PORT} is already in use. Quit the process using that port, then open the app again.`);
         app.quit();
         return;
     }
     if (!startPythonBackend()) {
-        dialog.showErrorBox('J.A.R.V.I.S.', 'The local Python backend could not be started.');
+        dialog.showErrorBox(APP_NAME, 'The local Python backend could not be started.');
         app.quit();
         return;
     }
@@ -2996,7 +3132,7 @@ app.whenReady().then(async () => {
         createWindow();
     } catch (err) {
         diagnosticLog('error', `Backend did not become ready: ${err.message}`);
-        dialog.showErrorBox('J.A.R.V.I.S.', 'The local backend did not become ready.');
+        dialog.showErrorBox(APP_NAME, 'The local backend did not become ready.');
         app.quit();
     }
 

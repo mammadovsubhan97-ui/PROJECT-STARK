@@ -22,6 +22,7 @@ from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import unquote, urlparse
 
+from app_paths import cache_root
 from code_edit import file_fingerprint, protected_target
 from code_policy import MAX_FILE_BYTES, blocked_file, readable_source, skipped_dir
 from code_test import is_test_path
@@ -29,7 +30,7 @@ from memory_db import contains_secret, redact_secrets
 from path_guard import PathAccessError, confine, real_directory
 
 SANDBOX_EXEC = Path("/usr/bin/sandbox-exec")
-RUN_ROOT = Path.home() / "Library" / "Caches" / "PROJECT-STARK" / "code-runs"
+RUN_ROOT = cache_root() / "code-runs"
 DEFAULT_TIMEOUT_S = 8
 MAX_TIMEOUT_S = 20
 MAX_OUTPUT_CHARS = 20000

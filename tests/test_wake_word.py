@@ -7,7 +7,7 @@ from pathlib import Path
 
 import numpy as np
 
-from wake_word import THRESHOLD, WAKE_ACK, HeyJarvisDetector, WakeGate
+from wake_word import THRESHOLD, WAKE_ACK, HeyJarvisDetector, WakeGate, wake_models_available
 
 
 def _spoken(text: str) -> bytes:
@@ -39,6 +39,11 @@ class WakeGateTests(unittest.TestCase):
 
 
 class DetectorTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        if not wake_models_available():
+            raise unittest.SkipTest("Optional Hey Jarvis models are not installed.")
+
     def test_silence_and_unrelated_speech_do_not_wake(self):
         detector = HeyJarvisDetector()
         silence = np.zeros(16000, dtype=np.int16).tobytes()
@@ -64,6 +69,20 @@ class DetectorTests(unittest.TestCase):
                 self.assertEqual(os.listdir(directory), [])
             finally:
                 os.chdir(previous)
+
+
+class OptionalModelTests(unittest.TestCase):
+    def test_missing_models_do_not_wake_or_block_detection_api(self):
+        import wake_word
+
+        original = wake_word.resolve_wake_model_dir
+        wake_word.resolve_wake_model_dir = lambda: None
+        try:
+            detector = HeyJarvisDetector()
+            self.assertFalse(detector.feed(np.zeros(16000, dtype=np.int16).tobytes()))
+            self.assertTrue(detector._failed)
+        finally:
+            wake_word.resolve_wake_model_dir = original
 
 
 if __name__ == "__main__":

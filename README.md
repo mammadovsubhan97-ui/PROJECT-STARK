@@ -15,6 +15,27 @@ PROJECT STARK was designed, extended, integrated, and tested by Subhan Mammadov 
 
 PROJECT STARK is a local desktop assistant for macOS. It combines Gemini Live native audio, camera and screen understanding, approval-gated computer control, an Engineering Lab, and a standalone Apple Silicon application.
 
+## Download
+
+### [Download JARVIS Beta for macOS](https://github.com/mammadovsubhan97-ui/PROJECT-STARK/releases/download/v1.0.0-beta.1/JARVIS-v1.0.0-beta.1-macOS-arm64.dmg)
+
+**v1.0.0-beta.1** · Apple Silicon · macOS 15 or later · 638 MB · [Release notes](https://github.com/mammadovsubhan97-ui/PROJECT-STARK/releases/tag/v1.0.0-beta.1)
+
+1. Open the DMG and drag **JARVIS Beta** to Applications.
+2. Open it once. macOS blocks it, because this beta is not notarized by Apple.
+3. Go to System Settings > Privacy & Security and choose **Open Anyway**.
+4. Enter your own [Gemini API key](https://aistudio.google.com/app/apikey) when asked.
+
+You do not need Python, Conda, or Node.js. Do not disable Gatekeeper or SIP.
+
+> **This is a beta.** The app has only an ad-hoc signature, so macOS cannot confirm who made it. Check the SHA-256 before opening it:
+>
+> `98c70222c9733c3c701afcd048aaf1093de2d0a187db5a7c676d8338a634d1f5`
+>
+> The "Hey Jarvis" wake word needs model files you add yourself, and Blender control does not work in this build. See the [known limitations and security advisories](docs/RELEASE-v1.0.0-beta.1.md#known-limitations).
+
+---
+
 This repository is a modified and extended version of [A.D.A V2](https://github.com/nazirlouis/ada_v2) by Nazir Louis. The original MIT copyright notice is preserved in [LICENSE](LICENSE). See [CONTRIBUTIONS.md](CONTRIBUTIONS.md) for the inherited foundation and the later PROJECT STARK work. Bundled models, runtime dependencies, and remaining packaging-tool advisories are listed in [THIRD_PARTY.md](THIRD_PARTY.md).
 
 This tree is a clean publication snapshot. It does not include the private development Git history.
@@ -29,7 +50,9 @@ J.A.R.V.I.S. runs as an Electron application with a React HUD and a local FastAP
 
 Sensitive actions stay behind explicit grants. Camera, screen capture, computer control, pointer input, Coding Lab, Blender, and printer access default to Deny. The assistant cannot approve its own writes, prints, or permission changes.
 
-The packaged application is a local unsigned Apple Silicon build. Owner settings, memory, credentials, and projects live in `~/Library/Application Support/PROJECT-STARK` and are not part of this repository.
+The packaged application is an Apple Silicon build with an ad-hoc signature. It is not notarized. Owner settings, memory, credentials, and projects live in `~/Library/Application Support/JARVIS Beta` and are not part of this repository.
+
+The public beta is named **JARVIS Beta**. It has its own bundle identifier, data folder, browser profiles, keychain item, and local port, and it never imports data from another J.A.R.V.I.S. build.
 
 ---
 
@@ -47,17 +70,17 @@ These images were captured from the packaged application. They contain no API ke
 
 | Area | What it does |
 |------|----------------|
-| **Voice** | Low-latency Gemini Live conversation, spoken interruption, local “Hey Jarvis” wake word, and macOS Echo Cancellation |
+| **Voice** | Low-latency Gemini Live conversation, spoken interruption, optional local “Hey Jarvis” wake word, and macOS Echo Cancellation |
 | **Memory** | Local SQLite memory with spoken recall of approved memories |
 | **Vision** | One-shot camera and screen understanding after a separate Allow |
 | **Computer control** | Open applications, public websites, approved folders, and allowlisted documents after CTRL; pointer actions need INPUT |
 | **Browser intelligence** | Isolated Chrome session with public and authorized profiles, research citations, and workflow cancellation |
 | **Engineering Lab** | Trusted millimetre CAD, measured solids, version history, STL export, and an optional independent Engineering Display |
-| **Blender** | Trusted local add-on for mesh creation, materials, save, and STL export after BLEND |
+| **Blender** | Trusted local add-on for mesh creation, materials, save, and STL export after BLEND. Works from a development setup only; the v1.0.0-beta.1 installer does not include the add-on |
 | **3D printing** | Offline Bambu Studio slicing for a P2S, read-only LAN status, and Bambu Connect handoff after PRINT and a separate start approval |
 | **Coding Lab** | Read-only project inspection, proposed edits, sandboxed runs, debugging, tests, and bounded development plans |
 | **Interface** | Dark cyan HUD, living core, movable panels, camera-gated internal gestures, and optional workstation mode |
-| **Standalone app** | Unsigned `JARVIS.app` and DMG with a bundled Python runtime and loopback backend |
+| **Standalone app** | Ad-hoc signed `JARVIS Beta.app` and DMG with a bundled Python runtime and loopback backend |
 
 Inherited A.D.A V2 capabilities that remain in the tree but are disabled or unused for live control include face authentication, the legacy Playwright web agent, Kasa smart-home control, and OctoPrint / Moonraker printer tools.
 
@@ -116,7 +139,15 @@ The renderer talks only to the local backend. The packaged app authenticates tha
 
 ## Installation
 
-### Requirements
+### Packaged application requirements
+
+- A Mac with Apple Silicon and macOS 15 or later
+- A Gemini API key from [Google AI Studio](https://aistudio.google.com/app/apikey)
+- Optional: Google Chrome, Bambu Studio, Bambu Connect
+
+The packaged application does not require Terminal, Conda, Python, or Node.js.
+
+### Development requirements
 
 - macOS on Apple Silicon for the packaged app and Echo Cancellation
 - Python 3.11
@@ -161,7 +192,7 @@ That starts Vite and Electron. Electron starts `backend/server.py`. Quit Electro
 npm run pack:mac
 ```
 
-The unsigned application is `release/dist/mac-arm64/JARVIS.app`. The DMG is `release/dist/JARVIS-1.0.0-arm64.dmg`. This local build is not signed with a Developer ID and is not notarized. If macOS blocks the first open, use the normal Finder Open action. Do not disable Gatekeeper or SIP.
+The application is `release/dist/mac-arm64/JARVIS Beta.app`. The DMG is `release/dist/JARVIS-v1.0.0-beta.1-macOS-arm64.dmg`. It has only an ad-hoc signature and is not notarized. Signing options are in [docs/SIGNING-v1.0.0-beta.1.md](docs/SIGNING-v1.0.0-beta.1.md).
 
 Do not commit `release/`, `dist/`, `node_modules/`, or the bundled Python runtime.
 
@@ -171,13 +202,14 @@ Do not commit `release/`, `dist/`, `node_modules/`, or the bundled Python runtim
 
 | Item | Location | Notes |
 |------|----------|--------|
-| Gemini API key | `.env` or packaged Keychain | Never commit the key |
+| Gemini API key | `.env` in development, or the first-launch prompt in the packaged app | Never commit the key |
 | Owner names | `JARVIS_OWNER_NAME`, `JARVIS_OWNER_GIVEN_NAME`, or `backend/personality.py` | Generic defaults: `the owner` and `Owner` |
 | Local settings | `backend/settings.json` | Gitignored; example file is tracked |
 | Folder aliases | `backend/folder_aliases.json` | Gitignored |
 | Printer LAN credentials | `backend/printer_credentials.json` | Gitignored, mode 0600 |
 | Memory database | `backend/memory/` | Gitignored |
-| Packaged owner data | `~/Library/Application Support/PROJECT-STARK` | Created on first packaged launch |
+| Packaged browser profiles and backups | `~/Library/Caches/JARVIS Beta` | Created when first needed |
+| Packaged owner data | `~/Library/Application Support/JARVIS Beta` | Created on first packaged launch |
 
 Wake word STANDBY starts off and is not saved. Headphones and AirPods stay on Standard Audio when that mode is chosen. Echo Cancellation uses the built-in microphone and speakers.
 
@@ -185,7 +217,7 @@ Wake word STANDBY starts off and is not saved. Headphones and AirPods stay on St
 
 ## Security and privacy
 
-- API keys, printer credentials, memory, transcripts, screenshots, and browser profiles stay on this Mac and are gitignored.
+- API keys, printer credentials, memory, transcripts, screenshots, and browser profiles are stored on this Mac and are gitignored. Speech, and any image, memory, or project content used in an answer, is sent to the Gemini API.
 - The packaged backend listens on loopback only and requires launch authentication.
 - Camera and screen capture happen only after an in-app Allow, and only as one frame per request.
 - Computer control, pointer input, Coding Lab, Blender, and printing each need their own grant, default Deny.
@@ -204,9 +236,9 @@ Do not publish `.env`, `backend/.env`, `backend/settings.json`, printer credenti
 Safe local checks, with no hardware and no network:
 
 ```bash
-node --test electron/bambu_connect_policy.test.js electron/screen_choice.test.js electron/launch_policy.test.js electron/input_policy.test.js electron/chrome_browser.test.js electron/visual_target.test.js electron/calculator_input.test.js electron/app_focus.test.js electron/runtime_paths.test.js electron/app_data.test.js electron/csp_packaged.test.js electron/workstation.test.js src/transcript_links.test.mjs src/hud/panelLayout.test.mjs src/hud/workspace.test.mjs src/hud/coreState.test.mjs src/hud/viewportLayout.test.mjs src/gestures/calibration.test.mjs src/gestures/engine.test.mjs src/workstation/hardware.test.mjs
+node --test electron/bambu_connect_policy.test.js electron/screen_choice.test.js electron/launch_policy.test.js electron/input_policy.test.js electron/chrome_browser.test.js electron/visual_target.test.js electron/calculator_input.test.js electron/app_focus.test.js electron/runtime_paths.test.js electron/app_data.test.js electron/csp_packaged.test.js electron/beta_identity.test.js electron/workstation.test.js src/transcript_links.test.mjs src/hud/panelLayout.test.mjs src/hud/workspace.test.mjs src/hud/coreState.test.mjs src/hud/viewportLayout.test.mjs src/gestures/calibration.test.mjs src/gestures/engine.test.mjs src/workstation/hardware.test.mjs
 PYTHONPATH=backend python -m pytest tests/test_screen_safe.py -q
-PYTHONPATH=backend python -m unittest tests.test_api_key tests.test_audio_turn tests.test_path_guard tests.test_runner tests.test_security_policy tests.test_memory_db tests.test_voice_processing tests.test_vision_session tests.test_screen_session tests.test_launch tests.test_system tests.test_internet tests.test_latency tests.test_wake_word tests.test_input_control tests.test_pointer_grant tests.test_visual_ocr tests.test_visual_target tests.test_visual_workflow tests.test_python_workspace tests.test_cad_lab tests.test_cad_agent tests.test_blender tests.test_model_export tests.test_print_agent tests.test_bambu_lan tests.test_print_job tests.test_bambu_tunnel tests.test_bambu_connect tests.test_live_session tests.test_calculator_input tests.test_app_focus tests.test_browser_intelligence tests.test_internet_research tests.test_website_integrations tests.test_browser_workflows tests.test_browser_stabilization tests.test_project_intelligence tests.test_code_generation tests.test_code_execution tests.test_code_debug tests.test_code_testing tests.test_code_dev tests.test_code_stabilize tests.test_app_paths tests.test_hardware_control -q
+PYTHONPATH=backend python -m unittest tests.test_api_key tests.test_audio_turn tests.test_path_guard tests.test_runner tests.test_security_policy tests.test_memory_db tests.test_voice_processing tests.test_vision_session tests.test_screen_session tests.test_launch tests.test_system tests.test_internet tests.test_latency tests.test_wake_word tests.test_kasa_optional tests.test_input_control tests.test_pointer_grant tests.test_visual_ocr tests.test_visual_target tests.test_visual_workflow tests.test_python_workspace tests.test_cad_lab tests.test_cad_agent tests.test_blender tests.test_model_export tests.test_print_agent tests.test_bambu_lan tests.test_print_job tests.test_bambu_tunnel tests.test_bambu_connect tests.test_live_session tests.test_calculator_input tests.test_app_focus tests.test_browser_intelligence tests.test_internet_research tests.test_website_integrations tests.test_browser_workflows tests.test_browser_stabilization tests.test_project_intelligence tests.test_code_generation tests.test_code_execution tests.test_code_debug tests.test_code_testing tests.test_code_dev tests.test_code_stabilize tests.test_app_paths tests.test_hardware_control -q
 ```
 
 Use the project Python 3.11 environment for those commands. Tests that need a local coding fixture, a saved Engineering Lab model, or previously sliced print jobs skip when those local files are absent.
@@ -266,4 +298,4 @@ Original work: Copyright (c) 2025 Nazir Louis.
 - **[build123d](https://github.com/gumyr/build123d)** — Parametric CAD
 - **[MediaPipe](https://developers.google.com/mediapipe)** — Hand tracking
 - **[Playwright](https://playwright.dev/)** — Isolated browser sessions
-- **[openWakeWord](https://github.com/dscripka/openWakeWord)** — Local wake word. Code is Apache 2.0. The pretrained Hey Jarvis model is CC BY-NC-SA 4.0, is not stored in this repository, and has separate attribution, non-commercial, and share-alike requirements. See [THIRD_PARTY.md](THIRD_PARTY.md).
+- **[openWakeWord](https://github.com/dscripka/openWakeWord)** — Local wake word. Code is Apache 2.0. The pretrained Hey Jarvis model is CC BY-NC-SA 4.0, is not stored in this source repository, and is not redistributed in the packaged beta. Wake-word detection stays optional. Normal voice conversation does not need those model files. See [THIRD_PARTY.md](THIRD_PARTY.md).

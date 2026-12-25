@@ -38,11 +38,33 @@ function nativeRoot(app, dirname) {
     return path.join(resourcesRoot(app, dirname), 'native');
 }
 
+// The public beta never shares a folder, profile, or cache with another J.A.R.V.I.S. build.
+const APP_NAME = 'JARVIS Beta';
+
 function dataRoot(app) {
-    return path.join(app.getPath('home'), 'Library', 'Application Support', 'PROJECT-STARK');
+    const override = String(process.env.JARVIS_DATA_DIR || '').trim();
+    if (override) {
+        return path.resolve(override);
+    }
+    return path.join(app.getPath('home'), 'Library', 'Application Support', APP_NAME);
+}
+
+// The Chromium profile holds cookies, local storage, and the single-instance lock.
+function electronProfileDir(app) {
+    return path.join(dataRoot(app), 'electron-profile');
+}
+
+function cacheRoot(app) {
+    if (String(process.env.JARVIS_DATA_DIR || '').trim()) {
+        return path.join(dataRoot(app), 'caches');
+    }
+    return path.join(app.getPath('home'), 'Library', 'Caches', APP_NAME);
 }
 
 module.exports = {
+    APP_NAME,
+    electronProfileDir,
+    cacheRoot,
     isPackaged,
     resourcesRoot,
     backendRoot,

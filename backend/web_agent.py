@@ -3,12 +3,14 @@ import time
 import asyncio
 import base64
 from dotenv import load_dotenv
+from app_paths import env_path
 from playwright.async_api import async_playwright
 from google import genai
 from google.genai import types
 
 # 1. Load API Key
-load_dotenv()
+# An explicit path. The default searches every parent folder for a .env file.
+load_dotenv(env_path())
 API_KEY = os.getenv("GEMINI_API_KEY")
 
 if not API_KEY:

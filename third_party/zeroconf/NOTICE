@@ -1,0 +1,17 @@
+zeroconf
+========
+
+The packaged PROJECT STARK application redistributes zeroconf 0.154.1.
+
+zeroconf is licensed under the GNU Lesser General Public License, version
+2.1 or later. The full license text is in LICENSE in this directory.
+
+PROJECT STARK uses this library for local printer discovery. The packaged
+application imports the unmodified library from the bundled Python runtime.
+
+Corresponding source for this unmodified library is available from:
+https://pypi.org/project/zeroconf/0.154.1/
+https://github.com/python-zeroconf/python-zeroconf
+
+Recipients may replace or relink this LGPL library in the bundled runtime.
+See ../SOURCE_OFFER.md for the written source offer.

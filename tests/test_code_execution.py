@@ -318,7 +318,7 @@ class CodeExecutionTests(unittest.TestCase):
         policy = (Path(__file__).resolve().parents[1] / "cspPolicy.js").read_text(encoding="utf-8")
         self.assertIn("script-src 'self' 'wasm-unsafe-eval'", policy)
         self.assertNotIn("script-src 'self' 'unsafe-inline'", policy)
-        self.assertIn("frame-src http://localhost:8000 http://127.0.0.1:8000", policy)
+        self.assertIn("frame-src http://localhost:8642 http://127.0.0.1:8642", policy)
         electron = (Path(__file__).resolve().parents[1] / "electron" / "main.js").read_text(encoding="utf-8")
         self.assertIn("code-preview", electron)
         self.assertIn("script-src 'unsafe-inline'", electron)

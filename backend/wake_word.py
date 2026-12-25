@@ -3,18 +3,29 @@
 Audio passed to this module is scored in memory and discarded. It is not
 written to disk and it is not sent to Gemini.
 openWakeWord code is Apache 2.0. The pretrained Hey Jarvis model is
-CC BY-NC-SA 4.0 and is installed with the openWakeWord package, not stored
-in this repository. Inference uses the ONNX Runtime on this Mac. There is
-no wake-word account or API key.
+CC BY-NC-SA 4.0. The source repository does not commit the model files.
+The public installer does not redistribute those restricted models.
+Wake-word detection stays optional and loads only if the user later places
+the model files in an approved local directory. Normal Gemini Live voice
+conversation does not need the wake-word models. Inference uses the ONNX
+Runtime on this Mac. There is no wake-word account or API key.
 """
 
 import os
 import threading
 import time
+from pathlib import Path
 
 os.environ["ORT_DISABLE_TELEMETRY"] = "1"
 
 import numpy as np
+
+REQUIRED_WAKE_MODELS = (
+    "hey_jarvis_v0.1.onnx",
+    "embedding_model.onnx",
+    "melspectrogram.onnx",
+)
+WAKE_MODEL_KEY = Path(REQUIRED_WAKE_MODELS[0]).stem
 
 FRAME_SAMPLES = 1280
 THRESHOLD = 0.5
@@ -35,6 +46,43 @@ WAKE_ACK = (
     "Reply with only these words and nothing else: At your service, sir."
 )
 SLEEP_RESULT = "Say only: Standing by, sir."
+WAKE_MODELS_MISSING = (
+    "Hey Jarvis wake-word models are not installed. "
+    "Voice conversation still works. Standby stays off until optional local models are added."
+)
+
+
+def candidate_wake_model_dirs():
+    directories = []
+    override = (os.environ.get("JARVIS_WAKE_MODEL_DIR") or "").strip()
+    if override:
+        directories.append(Path(override).expanduser())
+    data_dir = (os.environ.get("JARVIS_DATA_DIR") or "").strip()
+    if data_dir:
+        directories.append(Path(data_dir).expanduser() / "wakeword-models")
+    else:
+        try:
+            from app_paths import data_dir as resolved_data_dir
+            directories.append(resolved_data_dir() / "wakeword-models")
+        except Exception:
+            pass
+    try:
+        import openwakeword
+        directories.append(Path(openwakeword.__file__).resolve().parent / "resources" / "models")
+    except Exception:
+        pass
+    return directories
+
+
+def resolve_wake_model_dir():
+    for directory in candidate_wake_model_dirs():
+        if all((directory / name).is_file() for name in REQUIRED_WAKE_MODELS):
+            return directory
+    return None
+
+
+def wake_models_available():
+    return resolve_wake_model_dir() is not None
 
 
 class WakeGate:
@@ -98,17 +146,27 @@ class HeyJarvisDetector:
         if model is None:
             return 0.0
         prediction = model.predict(frame)
-        value = prediction.get("hey_jarvis", 0.0)
-        return float(value)
+        # A model loaded by path is keyed by its file name, not by "hey_jarvis".
+        return float(prediction.get(WAKE_MODEL_KEY, 0.0))
 
     def _load(self):
         if self._model is not None or self._failed:
             return self._model
         try:
+            model_dir = resolve_wake_model_dir()
+            if model_dir is None:
+                self._failed = True
+                print(f"[WAKE] {WAKE_MODELS_MISSING}", flush=True)
+                return None
             import onnxruntime
             onnxruntime.disable_telemetry_events()
             from openwakeword.model import Model
-            self._model = Model(wakeword_models=["hey_jarvis"], inference_framework="onnx")
+            self._model = Model(
+                wakeword_models=[str(model_dir / "hey_jarvis_v0.1.onnx")],
+                inference_framework="onnx",
+                melspec_model_path=str(model_dir / "melspectrogram.onnx"),
+                embedding_model_path=str(model_dir / "embedding_model.onnx"),
+            )
         except Exception as exc:
             self._failed = True
             print(f"[WAKE] The local Hey Jarvis model did not load: {type(exc).__name__}", flush=True)

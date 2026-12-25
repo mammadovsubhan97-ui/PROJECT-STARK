@@ -1,0 +1,15 @@
+python-kasa
+===========
+
+The packaged PROJECT STARK application does NOT include python-kasa.
+
+It is an optional dependency for source installs only, listed in
+requirements.txt for the inherited smart-home support. Smart-home controls
+are disabled by feature flag, and the application starts without the library.
+
+python-kasa is licensed under the GNU General Public License, version 3
+or later. The full license text is in LICENSE in this directory.
+
+Source:
+https://pypi.org/project/python-kasa/0.13.0/
+https://github.com/python-kasa/python-kasa

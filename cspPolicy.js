@@ -5,8 +5,8 @@
  */
 function sharedDirectives({ packaged = false } = {}) {
     const connect = packaged
-        ? "connect-src 'self' http://localhost:8000 http://127.0.0.1:8000 ws://localhost:8000 ws://127.0.0.1:8000"
-        : "connect-src 'self' http://localhost:8000 http://127.0.0.1:8000 ws://localhost:8000 ws://127.0.0.1:8000 ws://localhost:5173 http://localhost:5173 ws://127.0.0.1:5173 http://127.0.0.1:5173";
+        ? "connect-src 'self' http://localhost:8642 http://127.0.0.1:8642 ws://localhost:8642 ws://127.0.0.1:8642"
+        : "connect-src 'self' http://localhost:8642 http://127.0.0.1:8642 ws://localhost:8642 ws://127.0.0.1:8642 ws://localhost:5173 http://localhost:5173 ws://127.0.0.1:5173 http://127.0.0.1:5173";
     return [
         "default-src 'self'",
         "script-src 'self' 'wasm-unsafe-eval'",
@@ -19,7 +19,7 @@ function sharedDirectives({ packaged = false } = {}) {
         "object-src 'none'",
         "base-uri 'self'",
         "form-action 'self'",
-        "frame-src http://localhost:8000 http://127.0.0.1:8000",
+        "frame-src http://localhost:8642 http://127.0.0.1:8642",
     ];
 }
 

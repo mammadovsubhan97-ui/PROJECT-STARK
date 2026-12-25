@@ -284,7 +284,7 @@ const CodingLab = ({
                                 </pre>
                                 <div className="border-l border-cyan-400/20 overflow-auto px-3 py-1 text-[11px] flex flex-col min-h-0">
                                     {state?.website_preview_id ? (
-                                        <iframe title="Isolated website preview" sandbox="allow-scripts" referrerPolicy="no-referrer" src={`http://localhost:8000/code-preview/${encodeURIComponent(state.website_preview_id)}`} className="w-full flex-1 min-h-[220px] bg-[#0a0a1a] rounded overflow-auto" />
+                                        <iframe title="Isolated website preview" sandbox="allow-scripts" referrerPolicy="no-referrer" src={`http://localhost:8642/code-preview/${encodeURIComponent(state.website_preview_id)}`} className="w-full flex-1 min-h-[220px] bg-[#0a0a1a] rounded overflow-auto" />
                                     ) : (
                                         <div className="text-gray-500">Isolated website previews appear here. They do not use the owner browser profile.</div>
                                     )}

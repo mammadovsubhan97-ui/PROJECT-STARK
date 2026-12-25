@@ -219,7 +219,7 @@ def read_window(jpeg: bytes) -> list:
     if not isinstance(jpeg, (bytes, bytearray)) or not bytes(jpeg).startswith(b"\xff\xd8"):
         return []
     source = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "electron", "read_text.swift")
-    binary = os.path.join(tempfile.gettempdir(), "jarvis-read-text")
+    binary = os.path.join(tempfile.gettempdir(), "jarvis-beta-read-text")
     try:
         if not os.path.exists(binary) or os.path.getmtime(source) > os.path.getmtime(binary):
             subprocess.run(["swiftc", "-O", "-o", binary, source], check=True, timeout=60)

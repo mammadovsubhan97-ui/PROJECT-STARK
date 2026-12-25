@@ -1,0 +1,22 @@
+openWakeWord pretrained models
+==============================
+
+The packaged PROJECT STARK application does NOT include the pretrained model
+files from openWakeWord by David Scripka. This notice is provided for users
+who obtain those files separately for the optional wake-word feature:
+
+- hey_jarvis_v0.1.onnx
+- embedding_model.onnx
+- melspectrogram.onnx
+
+Source: https://github.com/dscripka/openWakeWord
+
+openWakeWord states that all included pretrained models are licensed under
+the Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International
+license. The full license text is in LICENSE in this directory and at:
+https://creativecommons.org/licenses/by-nc-sa/4.0/
+
+The openWakeWord source code is a separate work, licensed under the
+Apache License 2.0. See ../openwakeword/LICENSE.
+
+The MIT license on PROJECT STARK does not relicense these model files.

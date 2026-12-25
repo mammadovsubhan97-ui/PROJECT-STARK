@@ -5,6 +5,7 @@ const {
     findDisplay,
     recoverWindowPlacement,
     normalizeWorkstationSettings,
+    mayOpenLab,
     hardwareMayActivate,
     hardwareControlEvent,
 } = require('./workstation');
@@ -76,4 +77,19 @@ test('hardware and simulated controls cannot bypass sensitive approvals', () => 
     assert.equal(hardwareMayActivate('grant_print'), false);
     assert.equal(hardwareControlEvent('start_print', 'simulated').ok, false);
     assert.equal(hardwareControlEvent('zoom_in', 'usb').ok, true);
+});
+
+test('saved workstation mode does not open the lab at launch', () => {
+    // This is what the dashboard sends when it loads the saved settings.
+    const saved = { enabled: true, dashboardDisplayId: '1', labDisplayId: '2', presentation: true, hardwareMode: 'off' };
+    const state = normalizeWorkstationSettings(saved);
+    assert.equal(state.enabled, true);
+    assert.equal(state.labDisplayId, '2');
+    assert.equal(mayOpenLab(state, saved), false);
+});
+
+test('an owner request opens the lab only while workstation mode is on', () => {
+    assert.equal(mayOpenLab(normalizeWorkstationSettings({ enabled: true }), { openLab: true }), true);
+    assert.equal(mayOpenLab(normalizeWorkstationSettings({ enabled: false }), { openLab: true }), false);
+    assert.equal(mayOpenLab(normalizeWorkstationSettings({ enabled: true }), { openLab: 'true' }), false);
 });

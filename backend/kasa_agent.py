@@ -1,5 +1,14 @@
 import asyncio
-from kasa import Discover, SmartDevice, SmartBulb, SmartPlug
+
+try:
+    from kasa import Discover, SmartDevice, SmartBulb, SmartPlug
+    KASA_AVAILABLE = True
+except ImportError:
+    Discover = None
+    SmartDevice = None
+    SmartBulb = None
+    SmartPlug = None
+    KASA_AVAILABLE = False
 
 class KasaAgent:
     def __init__(self, known_devices=None):
@@ -8,6 +17,9 @@ class KasaAgent:
 
     async def initialize(self):
         """Initializes devices from the saved configuration."""
+        if not KASA_AVAILABLE:
+            print("[KasaAgent] python-kasa is not installed. Smart-home controls stay unavailable.")
+            return
         if self.known_devices_config:
             print(f"[KasaAgent] Initializing {len(self.known_devices_config)} known devices...")
             tasks = []
@@ -40,6 +52,9 @@ class KasaAgent:
 
     async def discover_devices(self):
         """Discovers devices on the local network."""
+        if not KASA_AVAILABLE:
+            print("[KasaAgent] python-kasa is not installed. Discovery is unavailable.")
+            return []
         print("Discovering Kasa devices (Broadcast)...")
         # Use explicit broadcast and slightly longer timeout for Windows reliability
         found_devices = await Discover.discover(target="255.255.255.255", timeout=5)
@@ -126,6 +141,8 @@ class KasaAgent:
 
     async def turn_on(self, target):
         """Turns on the device (Target: IP or Alias)."""
+        if not KASA_AVAILABLE:
+            return False
         dev = self._resolve_device(target)
         if dev:
             try:
@@ -151,6 +168,8 @@ class KasaAgent:
 
     async def turn_off(self, target):
         """Turns off the device (Target: IP or Alias)."""
+        if not KASA_AVAILABLE:
+            return False
         dev = self._resolve_device(target)
         if dev:
             try:
@@ -175,6 +194,8 @@ class KasaAgent:
 
     async def set_brightness(self, target, brightness):
         """Sets brightness (0-100)."""
+        if not KASA_AVAILABLE:
+            return False
         dev = self._resolve_device(target)
         if dev and (dev.is_dimmable or dev.is_bulb):
             try:
@@ -187,6 +208,8 @@ class KasaAgent:
 
     async def set_color(self, target, color_input):
         """Sets color by name or direct HSV tuple."""
+        if not KASA_AVAILABLE:
+            return False
         dev = self._resolve_device(target)
         if not dev or not dev.is_color:
             return False

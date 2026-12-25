@@ -17,13 +17,14 @@ import time
 import uuid
 import zipfile
 
+from app_paths import cache_root
 from path_guard import PathAccessError, confine, real_directory
 
 CONNECT_APP = Path("/Applications/Bambu Connect.app")
 CONNECT_SCHEME = "bambu-connect"
 CONNECT_VERSION = "1.0.0"
 CONNECT_BUNDLE_ID = "com.bambulab.bambu-connect"
-HANDOFF_DIR = Path.home() / "Library" / "Caches" / "PROJECT-STARK" / "bambu-connect"
+HANDOFF_DIR = cache_root() / "bambu-connect"
 MODEL_SETTINGS = "Metadata/model_settings.config"
 _LAUNCH_LOCK = threading.Lock()
 _LAUNCHED = {}

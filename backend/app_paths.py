@@ -62,6 +62,14 @@ def projects_root() -> Path:
     return REPO_ROOT
 
 
+def cache_root() -> Path:
+    """Browser profiles, code runs, and backups. Electron sets JARVIS_CACHE_DIR."""
+    raw = (os.environ.get("JARVIS_CACHE_DIR") or "").strip()
+    if raw:
+        return Path(raw).expanduser()
+    return Path.home() / "Library" / "Caches" / "JARVIS Beta"
+
+
 def native_dir() -> Path:
     return resource_dir() / "native"
 

@@ -141,8 +141,8 @@ class WebsiteIntegrationTests(unittest.TestCase):
     def test_public_and_authorized_profiles_stay_apart(self):
         public = str(isolated_profile_dir())
         authorized = str(authorized_profile_dir())
-        self.assertIn("PROJECT-STARK/chrome-isolated", public)
-        self.assertIn("PROJECT-STARK/chrome-authorized", authorized)
+        self.assertIn("JARVIS Beta/chrome-isolated", public)
+        self.assertIn("JARVIS Beta/chrome-authorized", authorized)
         self.assertNotEqual(public, authorized)
         self.assertNotIn("Google/Chrome/Default", authorized)
         self.assertNotIn("Library/Application Support/Google/Chrome", authorized)

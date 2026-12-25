@@ -184,7 +184,7 @@ class BrowserIntelligenceTests(unittest.TestCase):
 
     def test_the_isolated_profile_is_not_the_owner_chrome_profile(self):
         path = str(isolated_profile_dir())
-        self.assertIn("PROJECT-STARK/chrome-isolated", path)
+        self.assertIn("JARVIS Beta/chrome-isolated", path)
         self.assertNotIn("Google/Chrome/Default", path)
         self.assertNotIn("Library/Application Support/Google/Chrome", path)
 

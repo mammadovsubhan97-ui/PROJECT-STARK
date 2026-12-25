@@ -35,7 +35,7 @@ import CodingLab from './components/CodingLab';
 
 import { phaseFeatures } from './featureFlags';
 
-const socket = io('http://localhost:8000', { withCredentials: true });
+const socket = io('http://localhost:8642', { withCredentials: true });
 
 function App() {
     const [status, setStatus] = useState('Disconnected');
@@ -96,6 +96,7 @@ function App() {
     const [showCadWindow, setShowCadWindow] = useState(false);
     const [workstationOn, setWorkstationOn] = useState(false);
     const [workstationDisplays, setWorkstationDisplays] = useState([]);
+    const [labOpen, setLabOpen] = useState(false);
     const [dashboardDisplayId, setDashboardDisplayId] = useState('');
     const [labDisplayId, setLabDisplayId] = useState('');
     const [labPresentation, setLabPresentation] = useState(false);
@@ -420,6 +421,7 @@ function App() {
     useEffect(() => {
         const stop = window.jarvis?.onWorkstationState?.((state) => {
             if (state?.displays) setWorkstationDisplays(state.displays);
+            if (typeof state?.labOpen === 'boolean') setLabOpen(state.labOpen);
             if (state?.recovered) {
                 addMessage('System', state.reason === 'display-disconnected'
                     ? 'A display disconnected. JARVIS moved the workstation windows to a remaining display.'
@@ -715,7 +717,7 @@ function App() {
             if (payload?.action === 'presentation') {
                 setLabPresentation(Boolean(payload.enabled));
                 if (window.jarvis?.setWorkstation) {
-                    window.jarvis.setWorkstation({ presentation: Boolean(payload.enabled) });
+                    window.jarvis.setWorkstation({ presentation: Boolean(payload.enabled), openLab: Boolean(payload.enabled) });
                 }
             }
         });
@@ -763,7 +765,7 @@ function App() {
             if (!data?.restore) {
                 setShowCadWindow(true); // Open window when data arrives
             }
-            if (window.jarvis?.getWorkstation) {
+            if (!data?.restore && window.jarvis?.getWorkstation) {
                 window.jarvis.getWorkstation().then((state) => {
                     if (state?.enabled && window.jarvis?.openLabDisplay) window.jarvis.openLabDisplay();
                 });
@@ -2263,7 +2265,7 @@ function App() {
                 </div>
 
                 <div className="flex flex-wrap items-center gap-1.5" style={{ WebkitAppRegion: 'no-drag' }}>
-                    <button type="button" title={standbyOn ? 'Standby is listening locally for Hey Jarvis. Click to close the microphone.' : 'Listen locally for Hey Jarvis. Audio stays on this Mac.'} onClick={toggleStandby} className={`text-[10px] font-bold tracking-widest px-2 py-0.5 rounded border ${standbyOn ? 'text-red-300 border-red-400 bg-red-500/20' : 'text-gray-500 border-gray-700'}`}>STANDBY</button>
+                    <button type="button" title={standbyOn ? 'Standby is listening locally for Hey Jarvis. Click to close the microphone.' : 'Optional local Hey Jarvis standby. Voice conversation still works if the restricted models are not installed.'} onClick={toggleStandby} className={`text-[10px] font-bold tracking-widest px-2 py-0.5 rounded border ${standbyOn ? 'text-red-300 border-red-400 bg-red-500/20' : 'text-gray-500 border-gray-700'}`}>STANDBY</button>
                     <div className={`text-[10px] font-bold tracking-widest px-2 py-0.5 rounded border ${socketConnected ? 'text-cyan-300 border-cyan-700' : 'text-amber-200 border-amber-400 bg-amber-500/20'}`}>{socketConnected ? 'BACKEND' : 'NO BACKEND'}</div>
                     <div className={`text-[10px] font-bold tracking-widest px-2 py-0.5 rounded border ${conversationOn && !isMuted && socketConnected ? 'text-red-300 border-red-400 bg-red-500/20' : 'text-gray-500 border-gray-700'}`}>MIC</div>
                     <div title={isVideoOn ? 'Camera is open' : 'Camera is closed'} className={`text-[10px] font-bold tracking-widest px-2 py-0.5 rounded border ${isVideoOn ? 'text-red-300 border-red-400 bg-red-500/20' : 'text-gray-500 border-gray-700'}`}>CAM</div>
@@ -2299,14 +2301,15 @@ function App() {
                     onToggleMotion={() => setReducedMotion((value) => !value)}
                     onToggleSnap={() => setSnapOn((value) => !value)}
                     onTogglePerformance={() => setPerformanceMode((value) => value === 'low' ? 'high' : 'low')}
-                    workstationOn={workstationOn}
+                    workstationOn={workstationOn && labOpen}
                     onToggleWorkstation={async () => {
-                        const next = !workstationOn;
+                        const next = !(workstationOn && labOpen);
                         setWorkstationOn(next);
                         socket.emit('update_settings', { workstation_mode: next });
                         if (window.jarvis?.setWorkstation) {
                             const state = await window.jarvis.setWorkstation({
                                 enabled: next,
+                                openLab: next,
                                 dashboardDisplayId,
                                 labDisplayId,
                                 presentation: labPresentation,
@@ -2496,6 +2499,7 @@ function App() {
                                     labDisplayId: patch.workstation_lab_display ?? labDisplayId,
                                     presentation: typeof patch.lab_presentation === 'boolean' ? patch.lab_presentation : labPresentation,
                                     hardwareMode: patch.hardware_mode || hardwareMode,
+                                    openLab: patch.workstation_mode === true || patch.lab_presentation === true || typeof patch.workstation_lab_display === 'string',
                                 });
                                 if (state?.displays) setWorkstationDisplays(state.displays);
                             }

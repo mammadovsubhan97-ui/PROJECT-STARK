@@ -60,7 +60,7 @@ These capabilities were added for PROJECT STARK and were not part of the origina
 - Trusted Blender bridge
 - Coding Lab: inspection, proposed edits, sandboxed execution, debugging, tests, and bounded development plans
 - Futuristic HUD, living core, movable panels, and workstation mode
-- Standalone unsigned `JARVIS.app` with bundled runtime, Keychain-backed Gemini key, and Application Support owner data
+- Standalone unsigned `JARVIS Beta.app` with bundled runtime, Keychain-backed Gemini key, and Application Support owner data
 - Native macOS Voice Processing helper and Echo Cancellation startup repair
 - Gemini Live playback repair: ordered chunks, 32-second native ring, adaptive lead, mute-safe helper
 
