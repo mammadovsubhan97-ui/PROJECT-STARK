@@ -1,0 +1,87 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.coverage
+htmlcov/
+.mypy_cache/
+.ruff_cache/
+.env
+.env.*
+!.env.example
+venv/
+.venv/
+env/
+
+# ADA / JARVIS local data
+backend/reference.jpg
+backend/settings.json
+backend/folder_aliases.json
+backend/folder_aliases.json.tmp
+backend/printer_credentials.json
+backend/printer_credentials.json.tmp
+backend/last_cad_generation.json
+backend/.env
+long_term_memory/
+backend/long_term_memory/
+projects/
+output.stl
+cad_outputs/
+
+# Node.js
+node_modules/
+dist/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Local MediaPipe runtime copied from node_modules for the CSP
+public/mediapipe/
+
+# Compiled macOS Voice Processing tool
+native/jarvis-voice-processing
+
+# Compiled local pointer helper. macOS Accessibility applies to this signed app.
+native/jarvis-input
+native/JarvisInput.app/
+
+# Local screenshots and diagnostic captures
+diagnostics/
+screen_captures/
+*.capture.jpg
+*.capture.jpeg
+*.capture.png
+*.b64
+
+# Local memory database, journals, and backups
+backend/memory/*.sqlite
+backend/memory/*.sqlite-wal
+backend/memory/*.sqlite-shm
+backend/memory/*.bak
+backend/memory/*.backup
+backend/memory/backups/
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm
+
+# Electron and packaged artifacts
+dist-electron/
+release/
+out/
+build/icon.iconset/
+*.dmg
+*.app/
+
+# Caches and logs
+.cache/
+*.log
+logs/
+
+# IDE
+.vscode/
+.idea/
+
+# OS
+.DS_Store
+Thumbs.db

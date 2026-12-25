@@ -1,0 +1,24 @@
+{
+    "face_auth_enabled": false,
+    "share_memories_with_gemini": false,
+    "tool_permissions": {
+        "generate_cad": true,
+        "iterate_cad": true,
+        "run_web_agent": true,
+        "write_file": true,
+        "read_directory": true,
+        "read_file": true,
+        "create_project": true,
+        "switch_project": true,
+        "list_projects": true
+    },
+    "printers": [],
+    "kasa_devices": [],
+    "camera_flipped": false,
+    "audio_route": "macos_voice_processing",
+    "workstation_mode": false,
+    "workstation_dashboard_display": "",
+    "workstation_lab_display": "",
+    "lab_presentation": false,
+    "hardware_mode": "off"
+}

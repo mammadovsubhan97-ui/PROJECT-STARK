@@ -1,0 +1,83 @@
+{
+  "name": "ada-v2",
+  "version": "1.0.0",
+  "description": "PROJECT STARK — J.A.R.V.I.S., based on A.D.A V2 by Nazir Louis",
+  "main": "electron/main.js",
+  "scripts": {
+    "dev": "node scripts/copy-mediapipe.js && concurrently -k \"vite\" \"wait-on tcp:5173 && npx electron .\"",
+    "build": "node scripts/copy-mediapipe.js && vite build",
+    "start": "npx electron .",
+    "pack:mac": "node scripts/pack-macos.js"
+  },
+  "keywords": [],
+  "author": "Nazir Louis",
+  "license": "MIT",
+  "dependencies": {
+    "@mediapipe/tasks-vision": "^0.10.22-rc.20250304",
+    "@react-three/drei": "^9.99.0",
+    "@react-three/fiber": "^8.15.16",
+    "@types/three": "^0.160.0",
+    "clsx": "^2.1.0",
+    "framer-motion": "^11.0.0",
+    "lucide-react": "^0.300.0",
+    "react": "^18.2.0",
+    "react-dom": "^18.2.0",
+    "socket.io-client": "^4.7.4",
+    "tailwind-merge": "^2.2.0",
+    "three": "^0.160.0"
+  },
+  "build": {
+    "appId": "com.projectstark.jarvis",
+    "productName": "JARVIS",
+    "copyright": "PROJECT STARK",
+    "directories": {
+      "output": "release/dist",
+      "buildResources": "build"
+    },
+    "files": [
+      "electron/**/*",
+      "cspPolicy.js",
+      "package.json"
+    ],
+    "extraResources": [
+      { "from": "dist", "to": "dist" },
+      { "from": "release/backend", "to": "backend" },
+      { "from": "release/runtime/python", "to": "runtime/python" },
+      { "from": "native", "to": "native", "filter": ["JarvisInput.app/**/*", "jarvis-voice-processing"] },
+      { "from": "build/icon.png", "to": "icon.png" }
+    ],
+    "mac": {
+      "category": "public.app-category.productivity",
+      "icon": "build/icon.icns",
+      "target": ["dmg", "dir"],
+      "hardenedRuntime": false,
+      "gatekeeperAssess": false,
+      "identity": null,
+      "entitlements": "build/entitlements.mac.plist",
+      "entitlementsInherit": "build/entitlements.mac.plist",
+      "extendInfo": {
+        "CFBundleDisplayName": "J.A.R.V.I.S.",
+        "CFBundleName": "JARVIS",
+        "NSCameraUsageDescription": "J.A.R.V.I.S. uses the camera only after you allow camera vision or internal gesture control.",
+        "NSMicrophoneUsageDescription": "J.A.R.V.I.S. uses the microphone only after you start a conversation or standby.",
+        "NSAppleEventsUsageDescription": "J.A.R.V.I.S. uses Apple Events only for approved application and system actions.",
+        "NSScreenCaptureUsageDescription": "J.A.R.V.I.S. captures the screen only after you allow screen understanding."
+      }
+    },
+    "dmg": {
+      "title": "J.A.R.V.I.S."
+    }
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^6.3.1",
+    "electron-builder": "^26.0.12",
+    "autoprefixer": "^10.4.17",
+    "concurrently": "^8.2.2",
+    "cross-env": "^7.0.3",
+    "electron": "^45.7.0",
+    "postcss": "^8.4.35",
+    "tailwindcss": "^3.4.1",
+    "vite": "^8.4.4",
+    "wait-on": "^7.2.0"
+  }
+}
