@@ -6,6 +6,11 @@
 ![Gemini](https://img.shields.io/badge/Google%20Gemini-Native%20Audio-4285F4?logo=google)
 ![License](https://img.shields.io/badge/License-MIT-green)
 
+**Project Developer: Subhan Mammadov**  
+Computer Science Student | George Mason University
+
+PROJECT STARK was designed, extended, integrated, and tested by Subhan Mammadov using AI-assisted development tools, building upon the original A.D.A V2 foundation by Nazir Louis.
+
 > **J.A.R.V.I.S.** = **J**ust **A** **R**ather **V**ery **I**ntelligent **S**ystem
 
 PROJECT STARK is a local desktop assistant for macOS. It combines Gemini Live native audio, camera and screen understanding, approval-gated computer control, an Engineering Lab, and a standalone Apple Silicon application.
