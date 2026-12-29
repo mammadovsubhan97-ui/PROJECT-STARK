@@ -15,6 +15,36 @@ PROJECT STARK was designed, extended, integrated, and tested by Subhan Mammadov 
 
 PROJECT STARK is a local desktop assistant for macOS. It combines Gemini Live native audio, camera and screen understanding, approval-gated computer control, an Engineering Lab, and a standalone Apple Silicon application.
 
+## Promotional film
+
+<p align="center">
+  <a href="https://github.com/mammadovsubhan97-ui/PROJECT-STARK/releases/download/v1.0.0-beta.1/JARVIS-PROJECT-STARK-web.mp4">
+    <img src="docs/promo/JARVIS-PROJECT-STARK-thumbnail.png" alt="Watch the PROJECT STARK — J.A.R.V.I.S. promotional film" width="100%" />
+  </a>
+</p>
+
+<p align="center">
+  <a href="https://github.com/mammadovsubhan97-ui/PROJECT-STARK/releases/download/v1.0.0-beta.1/JARVIS-PROJECT-STARK-web.mp4"><strong>Watch the 60-second film</strong></a>
+  · 1920×1080 · JARVIS Beta v1.0.0-beta.1
+</p>
+
+PROJECT STARK — J.A.R.V.I.S. is a local desktop assistant for Apple Silicon Macs. The film shows the current public beta: Gemini Live voice conversation, one-shot camera and screen understanding after Allow, approval-gated computer control, Coding Lab, the Engineering Lab, and local control of memory and permissions.
+
+| Area | What the current beta does |
+|------|----------------------------|
+| **Voice** | Gemini Live conversation with the Erinome voice, spoken interruption, optional local “Hey Jarvis” wake word, and macOS Echo Cancellation |
+| **Vision** | One camera frame or one screen frame per request, only after a separate Allow |
+| **Computer control** | Open applications, public websites, approved folders, and allowlisted documents after CTRL; pointer actions need INPUT |
+| **Coding Lab** | Read-only project inspection, proposed edits, sandboxed runs, debugging, and tests |
+| **Engineering Lab** | Trusted millimetre CAD, measured solids, version history, STL export, and an optional Engineering Display |
+| **Privacy** | Sensitive grants default to Deny. Memory, keys, and settings stay on this Mac. Speech, and content used in an answer, is sent to the Gemini API |
+
+This is a beta. The packaged app is ad-hoc signed and not notarized. The “Hey Jarvis” wake word needs model files you add yourself. Blender control is not included in the v1.0.0-beta.1 installer.
+
+The film uses simulated sequences. The Engineering Lab in the current beta builds simple solids such as boxes, cylinders, holes, cutouts, and phone stands. Gears and multi-part assemblies are not in the current beta; the exploded gearbox in the film is labeled as a concept. The J.A.R.V.I.S. voice in the film is a stand-in. The application itself uses Gemini’s Erinome voice.
+
+The film is based on A.D.A V2 by Nazir Louis (MIT).
+
 ## Download
 
 ### [Download JARVIS Beta for macOS](https://github.com/mammadovsubhan97-ui/PROJECT-STARK/releases/download/v1.0.0-beta.1/JARVIS-v1.0.0-beta.1-macOS-arm64.dmg)
