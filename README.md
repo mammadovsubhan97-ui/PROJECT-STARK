@@ -17,15 +17,17 @@ PROJECT STARK is a local desktop assistant for macOS. It combines Gemini Live na
 
 ## Promotional film
 
+https://github.com/user-attachments/assets/d60829e7-2943-4099-ae99-5b09c0efb62c
+
 <p align="center">
   <a href="https://github.com/mammadovsubhan97-ui/PROJECT-STARK/releases/download/v1.0.0-beta.1/JARVIS-PROJECT-STARK-web.mp4">
-    <img src="docs/promo/JARVIS-PROJECT-STARK-thumbnail.png" alt="Watch the PROJECT STARK — J.A.R.V.I.S. promotional film" width="100%" />
+    <img src="docs/promo/JARVIS-PROJECT-STARK-thumbnail.png" alt="PROJECT STARK — J.A.R.V.I.S. promotional film thumbnail" width="100%" />
   </a>
 </p>
 
 <p align="center">
-  <a href="https://github.com/mammadovsubhan97-ui/PROJECT-STARK/releases/download/v1.0.0-beta.1/JARVIS-PROJECT-STARK-web.mp4"><strong>Watch the 60-second film</strong></a>
-  · 1920×1080 · JARVIS Beta v1.0.0-beta.1
+  <a href="https://github.com/mammadovsubhan97-ui/PROJECT-STARK/releases/download/v1.0.0-beta.1/JARVIS-PROJECT-STARK-web.mp4">Download the 1080p 60 FPS film</a>
+  · JARVIS Beta v1.0.0-beta.1
 </p>
 
 PROJECT STARK — J.A.R.V.I.S. is a local desktop assistant for Apple Silicon Macs. The film shows the current public beta: Gemini Live voice conversation, one-shot camera and screen understanding after Allow, approval-gated computer control, Coding Lab, the Engineering Lab, and local control of memory and permissions.
